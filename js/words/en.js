@@ -1,12 +1,14 @@
 /*
- * Puzzle bank. Each entry is [answer, clue]. Answers may contain spaces and
- * punctuation (apostrophes, commas, hyphens); only A–Z have to be guessed.
- * Clues must never contain the answer itself.
+ * English puzzle bank. Each entry is [answer, clue]. Answers are uppercase
+ * and may contain spaces and punctuation; only letters of the language's
+ * alphabet (see i18n.js) have to be guessed. Clues must not give the answer away.
+ * Category ids are shared across languages so stats and achievements line up.
  */
 (function (global) {
   "use strict";
 
-  const CATEGORIES = [
+  global.HANGMAN_WORDS = global.HANGMAN_WORDS || {};
+  global.HANGMAN_WORDS.en = [
     {
       id: "animals",
       name: "Animals",
@@ -36,7 +38,25 @@
         ["SEAHORSE", "Fish whose males carry the babies"],
         ["RHINOCEROS", "Thick-skinned grazer with a horned nose"],
         ["MEERKAT", "Desert sentry standing on its hind legs"],
-        ["NARWHAL", "Arctic whale with a long spiral tusk"]
+        ["NARWHAL", "Arctic whale with a long spiral tusk"],
+        ["BUTTERFLY", "Starts life as a caterpillar"],
+        ["CROCODILE", "Toothy river reptile with a powerful bite"],
+        ["SQUIRREL", "Bushy-tailed nut hoarder"],
+        ["OSTRICH", "Largest bird, but it can't fly"],
+        ["PANDA", "Black-and-white bamboo eater"],
+        ["LOBSTER", "Clawed crustacean that turns red when cooked"],
+        ["BEAVER", "Builds dams with its teeth"],
+        ["PEACOCK", "Shows off a fan of eye-spotted feathers"],
+        ["SCORPION", "Arachnid with a stinging tail"],
+        ["ALLIGATOR", "Broad-snouted reptile of Florida swamps"],
+        ["WOLF", "Pack animal that howls at the moon"],
+        ["TOUCAN", "Bird with a huge, colourful beak"],
+        ["HIPPOPOTAMUS", "Huge African grazer whose name means 'river horse'"],
+        ["JAGUAR", "Spotted big cat of the Amazon"],
+        ["OWL", "Night bird that can turn its head almost all the way round"],
+        ["SNAIL", "Slow mover carrying its house on its back"],
+        ["POLAR BEAR", "White giant of the Arctic"],
+        ["BUMBLEBEE", "Fuzzy, buzzing pollinator"]
       ]
     },
     {
@@ -68,7 +88,24 @@
         ["SOUTH KOREA", "Seoul, kimchi and K-pop"],
         ["MONGOLIA", "Land of the eternal blue sky"],
         ["CROATIA", "Dubrovnik and a thousand Adriatic islands"],
-        ["FINLAND", "Land of a thousand lakes and saunas"]
+        ["FINLAND", "Land of a thousand lakes and saunas"],
+        ["GERMANY", "Home of Oktoberfest and the autobahn"],
+        ["FRANCE", "Berets, baguettes and the Louvre"],
+        ["ITALY", "The boot-shaped country"],
+        ["SPAIN", "Flamenco, siestas and paella"],
+        ["CHINA", "Home of the Great Wall"],
+        ["RUSSIA", "Largest country by area"],
+        ["NETHERLANDS", "Tulips, windmills and canals"],
+        ["SWEDEN", "Meatballs and flat-pack furniture"],
+        ["JAMAICA", "Caribbean island, birthplace of reggae"],
+        ["NEPAL", "Himalayan nation with a non-rectangular flag"],
+        ["CUBA", "Caribbean island famed for cigars and classic cars"],
+        ["TURKEY", "Straddles Europe and Asia; Istanbul is here"],
+        ["CHILE", "Long, thin country along the Andes"],
+        ["AUSTRIA", "Mozart's homeland and Vienna's waltzes"],
+        ["INDONESIA", "World's largest archipelago nation"],
+        ["NIGERIA", "Africa's most populous country"],
+        ["SCOTLAND", "Kilts, bagpipes and Loch Ness"]
       ]
     },
     {
@@ -100,7 +137,25 @@
         ["RAMEN", "Japanese noodle soup"],
         ["TIRAMISU", "Coffee-soaked Italian dessert"],
         ["FISH AND CHIPS", "British seaside classic"],
-        ["MILKSHAKE", "Blended ice-cream drink"]
+        ["MILKSHAKE", "Blended ice-cream drink"],
+        ["CHOCOLATE", "Made from roasted cacao beans"],
+        ["SANDWICH", "Filling between two slices of bread"],
+        ["OMELETTE", "Beaten eggs folded in a pan"],
+        ["STRAWBERRY", "Red fruit with its seeds on the outside"],
+        ["NACHOS", "Tortilla chips piled high with cheese"],
+        ["PIZZA", "Flat dough baked with toppings"],
+        ["BAGEL", "Ring-shaped bread, boiled then baked"],
+        ["CUPCAKE", "Small iced cake in a paper case"],
+        ["LEMONADE", "Sweet and sour citrus drink"],
+        ["HAMBURGER", "Patty in a bun"],
+        ["WAFFLE", "Grid-patterned breakfast treat"],
+        ["CARROT", "Orange root vegetable rabbits love"],
+        ["FALAFEL", "Fried chickpea balls"],
+        ["APPLE PIE", "Classic baked fruit dessert in a crust"],
+        ["SPRING ROLL", "Crispy wrapped appetiser"],
+        ["SMOOTHIE", "Blended fruit drink"],
+        ["GINGERBREAD", "Spiced biscuit shaped like little people"],
+        ["MANGO", "Juicy tropical stone fruit"]
       ]
     },
     {
@@ -132,7 +187,21 @@
         ["SUPERNOVA", "Explosive death of a massive star"],
         ["MONSOON", "Seasonal reversing wind and rain"],
         ["MAGNETISM", "Why a compass needle points north"],
-        ["THERMOMETER", "Instrument that measures temperature"]
+        ["THERMOMETER", "Instrument that measures temperature"],
+        ["PROTON", "Positive particle in the nucleus"],
+        ["EARTHQUAKE", "When the ground shakes"],
+        ["COMET", "Icy body with a glowing tail"],
+        ["BACTERIA", "Single-celled microbes"],
+        ["HYDROGEN", "Lightest element"],
+        ["NEUTRON", "Particle with no charge in the nucleus"],
+        ["ORBIT", "Curved path around a planet or star"],
+        ["LABORATORY", "Where scientists do experiments"],
+        ["SKELETON", "Framework of bones"],
+        ["CONSTELLATION", "Pattern of stars, like Orion"],
+        ["RADIATION", "Energy travelling as waves or particles"],
+        ["VACCINE", "Trains your immune system"],
+        ["MILKY WAY", "Our home galaxy"],
+        ["SOLAR SYSTEM", "The Sun and everything orbiting it"]
       ]
     },
     {
@@ -164,7 +233,20 @@
         ["ARTIFICIAL INTELLIGENCE", "Machines that mimic thinking"],
         ["TOUCHSCREEN", "Display you can tap and swipe"],
         ["VIRTUAL REALITY", "Strap on a headset and step into another world"],
-        ["ROBOT", "Programmable mechanical helper"]
+        ["ROBOT", "Programmable mechanical helper"],
+        ["INTERNET", "Global network of networks"],
+        ["SOFTWARE", "Programs, as opposed to hardware"],
+        ["LAPTOP", "Portable computer"],
+        ["DOWNLOAD", "Fetch a file from the web"],
+        ["EMOJI", "Tiny picture in a text message"],
+        ["HASHTAG", "Topic label that starts with #"],
+        ["PRINTER", "Puts documents on paper"],
+        ["WEBCAM", "Camera for video calls"],
+        ["DRONE", "Remote-controlled flying gadget"],
+        ["USERNAME", "Name you log in with"],
+        ["BATTERY", "Stores energy to power your devices"],
+        ["SEARCH ENGINE", "Finds anything on the web"],
+        ["VIDEO GAME", "Interactive entertainment on a screen"]
       ]
     },
     {
@@ -196,7 +278,20 @@
         ["ROWING", "Oars, a boat and perfect timing"],
         ["CURLING", "Sliding stones while teammates sweep the ice"],
         ["WATER POLO", "Ball game played in a swimming pool"],
-        ["HIGH JUMP", "Leap backwards over a bar"]
+        ["HIGH JUMP", "Leap backwards over a bar"],
+        ["FOOTBALL", "The beautiful game"],
+        ["TENNIS", "Love, deuce, advantage"],
+        ["BASEBALL", "Home runs and strikeouts"],
+        ["SWIMMING", "Freestyle, backstroke, butterfly"],
+        ["BOXING", "Gloves, rounds and a ring"],
+        ["JUDO", "Japanese martial art of throws"],
+        ["SKIING", "Sliding down snowy slopes on two planks"],
+        ["HANDBALL", "Fast indoor team sport, hugely popular in Germany"],
+        ["CLIMBING", "Ropes, holds and harnesses"],
+        ["SAILING", "Harnessing the wind on water"],
+        ["HORSE RIDING", "Equestrian sport"],
+        ["DARTS", "Aim for the bullseye at the pub"],
+        ["CHESS", "Board game of kings and checkmate"]
       ]
     },
     {
@@ -228,7 +323,18 @@
         ["OPERA", "Drama told entirely through song"],
         ["CLARINET", "Single-reed woodwind with a dark tone"],
         ["METRONOME", "Ticks to keep a steady tempo"],
-        ["ROCK AND ROLL", "Fifties music that got everyone dancing"]
+        ["ROCK AND ROLL", "Fifties music that got everyone dancing"],
+        ["PIANO", "88 black and white keys"],
+        ["FLUTE", "Woodwind played sideways"],
+        ["CELLO", "Large string instrument played seated"],
+        ["CONCERT", "Live music performance"],
+        ["BALLAD", "Slow, emotional song"],
+        ["TROMBONE", "Brass instrument with a slide"],
+        ["CHOIR", "Group of singers"],
+        ["HIP HOP", "Beats, rhymes and DJs"],
+        ["TUBA", "Biggest, deepest brass instrument"],
+        ["RECORDER", "Plastic pipe played in primary school"],
+        ["BANJO", "Twangy string instrument of bluegrass"]
       ]
     },
     {
@@ -260,7 +366,18 @@
         ["SAND DUNE", "Hill shaped by desert winds"],
         ["WILLOW", "Weeping tree by the riverbank"],
         ["LIGHTNING", "A giant spark in the sky"],
-        ["TIDE POOL", "Rocky puddle left by the retreating sea"]
+        ["TIDE POOL", "Rocky puddle left by the retreating sea"],
+        ["FOREST", "Lots and lots of trees"],
+        ["ISLAND", "Land surrounded by water"],
+        ["RIVER", "Flowing freshwater path to the sea"],
+        ["WATER LILY", "Floating pond flower"],
+        ["MOUNTAIN", "Very high land with a peak"],
+        ["SUNSET", "When the evening sky glows orange"],
+        ["HAILSTONE", "Ball of ice falling from the sky"],
+        ["SEASHELL", "Hold it to your ear to hear the ocean"],
+        ["MOSS", "Soft green carpet on rocks"],
+        ["BUTTERCUP", "Small yellow wildflower"],
+        ["PINE CONE", "Woody seed holder from an evergreen"]
       ]
     },
     {
@@ -292,7 +409,58 @@
         ["PARAMEDIC", "First responder in an ambulance"],
         ["ARCHAEOLOGIST", "Digs up the past"],
         ["ACCOUNTANT", "Keeps the books balanced"],
-        ["TRANSLATOR", "Turns one language into another"]
+        ["TRANSLATOR", "Turns one language into another"],
+        ["TEACHER", "Marks your homework"],
+        ["NURSE", "Cares for patients in hospital"],
+        ["FARMER", "Grows crops and raises animals"],
+        ["POLICE OFFICER", "Keeps the peace"],
+        ["MECHANIC", "Fixes cars"],
+        ["BAKER", "Up early making bread"],
+        ["SCIENTIST", "Runs experiments"],
+        ["GARDENER", "Tends plants and lawns"],
+        ["HAIRDRESSER", "Cuts and styles hair"],
+        ["PROGRAMMER", "Writes code"],
+        ["MAIL CARRIER", "Delivers your letters"],
+        ["FLORIST", "Arranges bouquets"],
+        ["CHIMNEY SWEEP", "Brushes soot from flues"]
+      ]
+    },
+    {
+      id: "landmarks",
+      name: "Landmarks",
+      icon: "🗽",
+      entries: [
+        ["EIFFEL TOWER", "Wrought-iron landmark on the Champ de Mars"],
+        ["BIG BEN", "Great bell in London's Elizabeth Tower"],
+        ["STATUE OF LIBERTY", "Torch-bearing lady in New York Harbor"],
+        ["GREAT WALL OF CHINA", "Ancient fortification stretching thousands of kilometres"],
+        ["TAJ MAHAL", "White marble mausoleum in Agra"],
+        ["COLOSSEUM", "Rome's ancient amphitheatre"],
+        ["STONEHENGE", "Prehistoric stone circle in Wiltshire"],
+        ["MACHU PICCHU", "Inca citadel high in the Andes"],
+        ["GOLDEN GATE BRIDGE", "Red suspension span in San Francisco"],
+        ["SYDNEY OPERA HOUSE", "Sail-shaped roofs on an Australian harbour"],
+        ["MOUNT RUSHMORE", "Four presidents carved in rock"],
+        ["LEANING TOWER OF PISA", "Italian campanile with a famous tilt"],
+        ["ANGKOR WAT", "Vast temple complex in Cambodia"],
+        ["PETRA", "Rose-red city carved into cliffs in Jordan"],
+        ["CHRIST THE REDEEMER", "Statue with open arms above Rio"],
+        ["SAGRADA FAMILIA", "Gaudi's unfinished basilica in Barcelona"],
+        ["ACROPOLIS", "Ancient citadel above Athens"],
+        ["BRANDENBURG GATE", "Neoclassical landmark in Berlin"],
+        ["NEUSCHWANSTEIN", "Fairy-tale castle in Bavaria"],
+        ["NIAGARA FALLS", "Thundering cascades on the US-Canada border"],
+        ["GRAND CANYON", "Arizona gorge carved by the Colorado River"],
+        ["MOUNT EVEREST", "Highest peak above sea level"],
+        ["GREAT SPHINX", "Lion with a human head near the pyramids"],
+        ["KREMLIN", "Fortified complex in the heart of Moscow"],
+        ["BURJ KHALIFA", "Dubai skyscraper, the world's tallest building"],
+        ["TOWER BRIDGE", "Bascule crossing over the Thames"],
+        ["ALHAMBRA", "Moorish palace in Granada"],
+        ["CHICHEN ITZA", "Mayan pyramid city in Yucatan"],
+        ["LOUVRE", "Paris museum with a glass pyramid"],
+        ["MOUNT FUJI", "Japan's iconic snow-capped volcano"],
+        ["GREAT BARRIER REEF", "Vast underwater wonder off Queensland"]
       ]
     },
     {
@@ -325,7 +493,21 @@
         ["THE BEST OF BOTH WORLDS", "All the advantages, none of the drawbacks"],
         ["CUT CORNERS", "Do something cheaply or carelessly"],
         ["ADD INSULT TO INJURY", "Make a bad situation worse"],
-        ["SPEAK OF THE DEVIL", "Said when the person you're discussing shows up"]
+        ["SPEAK OF THE DEVIL", "Said when the person you're discussing shows up"],
+        ["PULL SOMEONE'S LEG", "Tease them playfully"],
+        ["THE ELEPHANT IN THE ROOM", "An obvious problem nobody mentions"],
+        ["STEAL THE SHOW", "Grab all the attention"],
+        ["BREAK THE ICE", "Ease the tension when meeting"],
+        ["UP IN THE AIR", "Still undecided"],
+        ["IN HOT WATER", "In trouble"],
+        ["OVER THE MOON", "Delighted"],
+        ["SLEEP ON IT", "Decide tomorrow"],
+        ["MISS THE BOAT", "Lose an opportunity"],
+        ["THE WHOLE NINE YARDS", "Everything, all of it"],
+        ["JUMP ON THE BANDWAGON", "Follow a popular trend"],
+        ["SIT ON THE FENCE", "Refuse to choose a side"],
+        ["GET OUT OF HAND", "Spiral out of control"],
+        ["HANG IN THERE", "Don't give up! (Good advice in this game)"]
       ]
     },
     {
@@ -357,7 +539,55 @@
         ["GOOD THINGS COME TO THOSE WHO WAIT", "Patience pays off"],
         ["TWO HEADS ARE BETTER THAN ONE", "Teamwork helps"],
         ["EVERY CLOUD HAS A SILVER LINING", "There's always something good"],
-        ["SEE YOU LATER, ALLIGATOR", "In a while, crocodile"]
+        ["SEE YOU LATER, ALLIGATOR", "In a while, crocodile"],
+        ["HONESTY IS THE BEST POLICY", "Telling the truth pays"],
+        ["THE EARLY BIRD CATCHES THE WORM", "Rise at dawn to get ahead"],
+        ["WHERE THERE'S A WILL, THERE'S A WAY", "Determination finds a path"],
+        ["ALL'S WELL THAT ENDS WELL", "A happy finish fixes everything"],
+        ["BETTER LUCK NEXT TIME", "Commiseration after a loss"],
+        ["HAVE A NICE DAY", "Friendly farewell"],
+        ["NO NEWS IS GOOD NEWS", "Silence suggests all is fine"],
+        ["THE CUSTOMER IS ALWAYS RIGHT", "Shopkeeper's motto"],
+        ["PATIENCE IS A VIRTUE", "Waiting calmly is admirable"],
+        ["MONEY DOESN'T GROW ON TREES", "Spend wisely"],
+        ["LAUGHTER IS THE BEST MEDICINE", "A good giggle heals"]
+      ]
+    },
+    {
+      id: "sentences",
+      name: "Everyday Sentences",
+      icon: "💭",
+      entries: [
+        ["WHERE IS THE TRAIN STATION?", "Asking the way to the railway platforms"],
+        ["HOW ARE YOU TODAY?", "Friendly check-in"],
+        ["I WOULD LIKE A CUP OF TEA", "Ordering a hot drink, British style"],
+        ["CAN I HAVE THE BILL, PLEASE?", "Said at the end of a restaurant meal"],
+        ["WHAT TIME IS IT?", "Asking for the hour"],
+        ["NICE TO MEET YOU", "Said on a first introduction"],
+        ["SEE YOU TOMORROW", "Goodbye until the next day"],
+        ["I AM LOOKING FORWARD TO IT", "Excited about something coming up"],
+        ["THE WEATHER IS LOVELY TODAY", "Small talk about the sunshine"],
+        ["DO YOU SPEAK ENGLISH?", "Question for a traveller abroad"],
+        ["WHERE IS THE BATHROOM?", "Urgent question in a new place"],
+        ["I LOST MY KEYS AGAIN", "Classic morning panic"],
+        ["LET'S GO TO THE BEACH", "Summer outing suggestion"],
+        ["HAPPY NEW YEAR!", "Shouted at midnight on the 31st of December"],
+        ["THANK YOU FOR YOUR HELP", "Showing gratitude"],
+        ["I'M SORRY I'M LATE", "Apology on arrival"],
+        ["WHAT'S FOR DINNER?", "Evening question in the kitchen"],
+        ["THE DOG ATE MY HOMEWORK", "Classic school excuse"],
+        ["COULD YOU REPEAT THAT, PLEASE?", "When you didn't catch what was said"],
+        ["IT'S RAINING AGAIN", "Common complaint about the weather"],
+        ["PLEASE CLOSE THE DOOR", "Polite request about a draught"],
+        ["I NEED A HOLIDAY", "Feeling overworked"],
+        ["WHO WANTS ICE CREAM?", "Question that gets everyone's attention"],
+        ["MY PHONE BATTERY IS DEAD", "Out of charge"],
+        ["TURN LEFT AT THE TRAFFIC LIGHTS", "Driving directions"],
+        ["THE TRAIN IS DELAYED", "Annoying platform announcement"],
+        ["I'LL BE RIGHT BACK", "Stepping away for a moment"],
+        ["HOW MUCH DOES THIS COST?", "Asking a price in a shop"],
+        ["GOOD NIGHT, SLEEP TIGHT", "Bedtime rhyme"],
+        ["ARE WE THERE YET?", "Asked endlessly from the back seat"]
       ]
     },
     {
@@ -389,7 +619,20 @@
         ["THE TIME MACHINE", "H. G. Wells travels to the far future"],
         ["BLACK BEAUTY", "Anna Sewell: the autobiography of a horse"],
         ["BRAVE NEW WORLD", "Huxley's engineered, pleasure-drugged future"],
-        ["THE WONDERFUL WIZARD OF OZ", "Baum: Dorothy follows the yellow brick road"]
+        ["THE WONDERFUL WIZARD OF OZ", "Baum: Dorothy follows the yellow brick road"],
+        ["ALICE'S ADVENTURES IN WONDERLAND", "Carroll: down the rabbit hole"],
+        ["THE ADVENTURES OF TOM SAWYER", "Twain: whitewashing a fence on the Mississippi"],
+        ["THE SECRET GARDEN", "Burnett: a hidden, locked plot comes back to life"],
+        ["THE CALL OF THE WILD", "Jack London: Buck the sled dog in the Yukon"],
+        ["AROUND THE WORLD IN EIGHTY DAYS", "Verne: Phileas Fogg's wager"],
+        ["TWENTY THOUSAND LEAGUES UNDER THE SEA", "Verne: Captain Nemo's Nautilus"],
+        ["THE THREE MUSKETEERS", "Dumas: all for one and one for all"],
+        ["LES MISERABLES", "Hugo: Jean Valjean and Inspector Javert"],
+        ["THE PICTURE OF DORIAN GRAY", "Wilde: a portrait ages instead of its owner"],
+        ["ANNE OF GREEN GABLES", "Montgomery: a red-haired orphan on Prince Edward Island"],
+        ["GULLIVER'S TRAVELS", "Swift: tiny Lilliputians and giant Brobdingnagians"],
+        ["HEIDI", "Spyri: an orphan girl in the Swiss Alps"],
+        ["PINOCCHIO", "Collodi: a puppet whose nose grows when he lies"]
       ]
     },
     {
@@ -421,10 +664,22 @@
         ["FORREST GUMP", "Life is like a box of chocolates"],
         ["SPIRITED AWAY", "Miyazaki: a girl trapped in a spirit bathhouse"],
         ["WALL-E", "A lonely trash-compacting robot"],
-        ["THE WIZARD OF OZ", "There's no place like home"]
+        ["THE WIZARD OF OZ", "There's no place like home"],
+        ["THE INCREDIBLES", "A superhero family hides their powers"],
+        ["HOME ALONE", "Kid left behind at Christmas booby-traps burglars"],
+        ["THE SHINING", "Here's Johnny!"],
+        ["PSYCHO", "Hitchcock's motel and that shower scene"],
+        ["JUMANJI", "Board game that unleashes the jungle"],
+        ["MOANA", "Polynesian voyager and a shape-shifting demigod"],
+        ["ALADDIN", "A street rat, a lamp and a genie"],
+        ["ZOOTOPIA", "Bunny cop and fox con artist"],
+        ["COCO", "Day of the Dead family musical"],
+        ["THE TERMINATOR", "I'll be back"],
+        ["BEAUTY AND THE BEAST", "Tale as old as time"],
+        ["PIRATES OF THE CARIBBEAN", "Captain Jack Sparrow sets sail"],
+        ["THE PRINCESS BRIDE", "As you wish"],
+        ["SNOW WHITE", "Seven dwarfs and a poisoned apple"]
       ]
     }
   ];
-
-  global.HANGMAN_CATEGORIES = CATEGORIES;
 })(typeof window !== "undefined" ? window : globalThis);
