@@ -26,7 +26,7 @@ body {
   place-items: center;
   background: var(--bg) radial-gradient(circle at 20% 0%, #1e3a5f 0%, var(--bg) 55%) no-repeat fixed;
   color: var(--text);
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
 .app {
@@ -52,7 +52,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-.logo span {
+.logo-accent {
   color: var(--accent);
 }
 
@@ -441,13 +441,92 @@ kbd {
   white-space: nowrap;
 }
 
+.btn.install {
+  background: #166534;
+  border-color: #22c55e;
+}
+
+body[data-layout="portrait"] #game-container {
+  aspect-ratio: 600 / 960;
+  width: min(100%, calc((100dvh - 32px) * 600 / 960));
+  margin-inline: auto;
+}
+
+/* Phones held upright: board first, then actions, then settings. */
+body[data-layout="portrait"] .app {
+  gap: 10px;
+}
+
+body[data-layout="portrait"] #game-container {
+  order: 2;
+}
+
+body[data-layout="portrait"] .toolbar {
+  order: 3;
+}
+
+body[data-layout="portrait"] .shortcuts {
+  order: 4;
+}
+
+/* Phones held sideways: the board comes first and fits the screen height. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body {
+    place-items: start center;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  #game-container {
+    order: -1;
+    width: min(100%, calc((100dvh - 16px) * 960 / 600));
+    margin-inline: auto;
+  }
+}
+
+@media (hover: none) {
+  .shortcuts,
+  .btn kbd {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
+  body {
+    place-items: start center;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .logo {
+    font-size: 1.4rem;
+  }
+  .hud {
+    order: 3;
+    width: 100%;
+  }
   .hud-item {
+    flex: 1;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 6px;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .toolbar .field:first-child {
+    grid-column: span 2;
+  }
+  .field select {
+    width: 100%;
   }
   .actions {
+    grid-column: span 2;
     margin-left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .actions .btn {
+    justify-content: center;
   }
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);

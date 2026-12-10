@@ -17,10 +17,11 @@
       totalScore: 0,
       fastestMs: null,
       distribution: {},
-      categoryWins: {}
+      categoryWins: {},
+      languageWins: {}
     },
     achievements: {},
-    settings: { muted: false, difficulty: "normal", category: "mixed" },
+    settings: { muted: false, difficulty: "normal", category: "mixed", language: null },
     daily: {}
   });
 

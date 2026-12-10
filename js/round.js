@@ -4,19 +4,26 @@
 (function (global) {
   "use strict";
 
-  const VOWELS = new Set(["A", "E", "I", "O", "U"]);
-  const isLetter = (ch) => typeof ch === "string" && ch.length === 1 && ch >= "A" && ch <= "Z";
+  const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const LATIN_VOWELS = ["A", "E", "I", "O", "U"];
 
   class Round {
-    constructor({ answer, hint, category, maxWrong, daily = false, now = Date.now }) {
-      this.answer = answer.toUpperCase();
+    /**
+     * `answer` must already be uppercase (ß stays ß). Characters outside
+     * `alphabet` (spaces, punctuation) are shown from the start.
+     */
+    constructor({ answer, hint, category, maxWrong, daily = false, language = "en", alphabet = LATIN, vowels = LATIN_VOWELS, now = Date.now }) {
+      this.answer = answer;
       this.hint = hint;
       this.category = category;
       this.maxWrong = maxWrong;
       this.daily = daily;
+      this.language = language;
+      this.alphabet = new Set(alphabet);
+      this.vowels = new Set(vowels);
       this.now = now;
 
-      this.letters = new Set([...this.answer].filter(isLetter));
+      this.letters = new Set([...this.answer].filter((ch) => this.isLetter(ch)));
       this.guessed = new Set();
       this.revealed = new Set();
       this.wrong = 0;
@@ -28,6 +35,10 @@
       this.forfeited = false;
       this.startedAt = now();
       this.endedAt = null;
+    }
+
+    isLetter(ch) {
+      return this.alphabet.has(ch);
     }
 
     isKnown(ch) {
@@ -60,7 +71,7 @@
     }
 
     get guessedAnyVowel() {
-      return [...this.guessed].some((ch) => VOWELS.has(ch));
+      return [...this.guessed].some((ch) => this.vowels.has(ch));
     }
 
     get hasProgress() {
@@ -81,7 +92,7 @@
 
     guess(letter) {
       if (this.over) return { type: "over" };
-      if (!isLetter(letter)) return { type: "invalid" };
+      if (!this.isLetter(letter)) return { type: "invalid" };
       if (this.isKnown(letter)) return { type: "repeat", letter };
 
       this.guessed.add(letter);
@@ -133,7 +144,7 @@
     /** Screen-reader friendly view of the board, e.g. "C _ T". */
     maskedAnswer() {
       return [...this.answer]
-        .map((ch) => (isLetter(ch) ? (this.isKnown(ch) ? ch : "_") : ch === " " ? "/" : ch))
+        .map((ch) => (this.isLetter(ch) ? (this.isKnown(ch) ? ch : "_") : ch === " " ? "/" : ch))
         .join(" ");
     }
   }
@@ -141,27 +152,20 @@
   /**
    * Score for a won round. Letters you guessed yourself and lives you kept
    * are worth points; difficulty and streak multiply; a bought clue costs 20%.
+   * Returns the pieces too, so the caller can show the breakdown in any language.
    */
   function scoreRound(round, { multiplier, streak }) {
-    if (!round.won) return { total: 0, parts: [] };
     const guessedLetters = [...round.letters].filter((ch) => round.guessed.has(ch)).length;
-    const letterPts = guessedLetters * 10;
-    const lifePts = round.livesLeft * 15;
-    const base = letterPts + lifePts;
-    const streakBonus = Math.min(streak, 10) * 0.1;
+    const streakPct = Math.min(streak, 10) * 10;
+    const breakdown = { guessedLetters, livesLeft: round.livesLeft, multiplier, streakPct, clueBought: round.clueBought };
+    if (!round.won) return { total: 0, breakdown };
+    const base = guessedLetters * 10 + round.livesLeft * 15;
     const clueFactor = round.clueBought ? 0.8 : 1;
-    const total = Math.round(base * multiplier * (1 + streakBonus) * clueFactor);
-    const parts = [
-      `${guessedLetters} letters × 10`,
-      `${round.livesLeft} ${round.livesLeft === 1 ? "life" : "lives"} × 15`,
-      `× ${multiplier} difficulty`
-    ];
-    if (streakBonus > 0) parts.push(`+${Math.round(streakBonus * 100)}% streak`);
-    if (round.clueBought) parts.push("−20% clue");
-    return { total, parts };
+    const total = Math.round(base * multiplier * (1 + streakPct / 100) * clueFactor);
+    return { total, breakdown };
   }
 
-  const api = { Round, scoreRound, isLetter };
+  const api = { Round, scoreRound };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else Object.assign(global, api);
 })(typeof window !== "undefined" ? window : globalThis);

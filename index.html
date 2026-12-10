@@ -2,59 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hangman</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪢</text></svg>" />
+  <meta name="description" content="Hangman with 1,000+ words, idioms, phrases, books and movies in English and German. Works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hangman" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
-  <script
-    src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"
-    integrity="sha384-kyUQ5+cxc6+X89xEG6DhcXLcDU9T3Z+o/45VdT6pgAwtG6gxtAzYTEn0Wwj/BKZd"
-    crossorigin="anonymous"
-  ></script>
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <h1 class="logo">Hang<span>man</span></h1>
+      <h1 class="logo"><span data-i18n="logo.a">Hang</span><span class="logo-accent" data-i18n="logo.b">man</span></h1>
 
       <dl class="hud" aria-label="Scoreboard">
-        <div class="hud-item"><dt>Score</dt><dd id="hud-score">0</dd></div>
-        <div class="hud-item"><dt>Streak</dt><dd id="hud-streak">0</dd></div>
-        <div class="hud-item"><dt>Best</dt><dd id="hud-best">0</dd></div>
-        <div class="hud-item"><dt>Time</dt><dd id="hud-time">0:00</dd></div>
+        <div class="hud-item"><dt data-i18n="hud.score">Score</dt><dd id="hud-score">0</dd></div>
+        <div class="hud-item"><dt data-i18n="hud.streak">Streak</dt><dd id="hud-streak">0</dd></div>
+        <div class="hud-item"><dt data-i18n="hud.best">Best</dt><dd id="hud-best">0</dd></div>
+        <div class="hud-item"><dt data-i18n="hud.time">Time</dt><dd id="hud-time">0:00</dd></div>
       </dl>
 
       <div class="icon-buttons">
-        <button id="btn-stats" class="icon-btn" aria-label="Statistics and achievements" title="Stats &amp; achievements">📊</button>
-        <button id="btn-sound" class="icon-btn" aria-label="Mute sound" title="Sound (0)">🔊</button>
-        <button id="btn-help" class="icon-btn" aria-label="How to play" title="How to play">❓</button>
+        <button id="btn-install" class="btn install" hidden data-i18n="btn.install">📲 Install</button>
+        <button id="btn-stats" class="icon-btn" data-i18n-aria="aria.stats">📊</button>
+        <button id="btn-sound" class="icon-btn" aria-label="Mute sound">🔊</button>
+        <button id="btn-help" class="icon-btn" data-i18n-aria="aria.help">❓</button>
       </div>
     </header>
 
-    <section class="toolbar" aria-label="Game options">
+    <section class="toolbar">
       <label class="field">
-        <span>Category</span>
+        <span data-i18n="field.language">Language</span>
+        <select id="language-select"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="field.category">Category</span>
         <select id="category-select"></select>
       </label>
       <label class="field">
-        <span>Difficulty</span>
+        <span data-i18n="field.difficulty">Difficulty</span>
         <select id="difficulty-select">
-          <option value="easy">😌 Easy · 8 ♥ · free clue</option>
-          <option value="normal">🙂 Normal · 6 ♥</option>
-          <option value="hard">😈 Hard · 4 ♥</option>
+          <option value="easy" data-i18n="diff.easy">Easy</option>
+          <option value="normal" data-i18n="diff.normal">Normal</option>
+          <option value="hard" data-i18n="diff.hard">Hard</option>
         </select>
       </label>
       <div class="actions">
-        <button id="btn-clue" class="btn">💡 Clue <kbd>1</kbd></button>
-        <button id="btn-buy" class="btn">🔍 Buy a letter <kbd>2</kbd></button>
-        <button id="btn-daily" class="btn">📅 Daily</button>
-        <button id="btn-next" class="btn primary">🔄 Next word <kbd>Enter</kbd></button>
+        <button id="btn-clue" class="btn" data-i18n-html="btn.clue">💡 Clue</button>
+        <button id="btn-buy" class="btn" data-i18n-html="btn.buy">🔍 Buy a letter</button>
+        <button id="btn-daily" class="btn" data-i18n="btn.daily">📅 Daily</button>
+        <button id="btn-next" class="btn primary">🔄 Next word</button>
       </div>
     </section>
 
-    <div id="game-container" role="img" aria-label="Hangman board. The current state is announced for screen readers."></div>
+    <div id="game-container" role="img" data-i18n-aria="aria.board"></div>
 
-    <p class="shortcuts">Type <kbd>A</kbd>–<kbd>Z</kbd> to guess · <kbd>1</kbd> clue · <kbd>2</kbd> buy a letter (costs a life) · <kbd>Enter</kbd> next · <kbd>0</kbd> mute</p>
+    <p class="shortcuts" data-i18n-html="shortcuts"></p>
   </main>
 
   <div id="sr-status" class="sr-only" aria-live="polite"></div>
@@ -62,36 +69,27 @@
 
   <dialog id="stats-dialog" class="dialog" aria-labelledby="stats-title">
     <header class="dialog-head">
-      <h2 id="stats-title">📊 Your stats</h2>
-      <form method="dialog"><button class="icon-btn" aria-label="Close">✕</button></form>
+      <h2 id="stats-title" data-i18n="stats.title">📊 Your stats</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="aria.close">✕</button></form>
     </header>
     <div id="stats-body"></div>
     <footer class="dialog-foot">
-      <button id="btn-reset-stats" class="btn danger">Reset stats</button>
+      <button id="btn-reset-stats" class="btn danger" data-i18n="btn.reset">Reset stats</button>
     </footer>
   </dialog>
 
   <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
     <header class="dialog-head">
-      <h2 id="help-title">❓ How to play</h2>
-      <form method="dialog"><button class="icon-btn" aria-label="Close">✕</button></form>
+      <h2 id="help-title" data-i18n="help.title">❓ How to play</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="aria.close">✕</button></form>
     </header>
-    <div class="help">
-      <p>Guess the hidden word or phrase one letter at a time, before the figure is complete. The category is always shown. Spaces and punctuation are filled in for you.</p>
-      <ul>
-        <li><b>💡 Clue</b>: shows a hint. Free on Easy, otherwise it costs 20% of the round's score.</li>
-        <li><b>🔍 Buy a letter</b>: reveals a random letter for one life. Not available on your last life or for the last letter.</li>
-        <li><b>📅 Daily</b>: one shared puzzle per day, played on Normal. One attempt only!</li>
-        <li><b>Skipping</b> a puzzle after you've started counts as a loss.</li>
-      </ul>
-      <h3>Scoring</h3>
-      <p>10 points per letter you guessed plus 15 per life left, multiplied by difficulty (Easy ×1, Normal ×1.5, Hard ×2) and +10% per win in your current streak (up to +100%).</p>
-      <h3>Keys</h3>
-      <p><kbd>A</kbd>–<kbd>Z</kbd> guess · <kbd>1</kbd> clue · <kbd>2</kbd> buy a letter · <kbd>Enter</kbd> next puzzle · <kbd>0</kbd> mute · <kbd>Esc</kbd> close dialogs</p>
-    </div>
+    <div id="help-body" class="help"></div>
   </dialog>
 
-  <script src="js/words.js"></script>
+  <script src="vendor/phaser.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/words/en.js"></script>
+  <script src="js/words/de.js"></script>
   <script src="js/round.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/storage.js"></script>
