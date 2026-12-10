@@ -66,4 +66,16 @@ r.guess('K'); r.guess('S'); r.guess('Ä'); assert(r.guessedAnyVowel, 'Ä counts 
 r = new Round({ answer: 'DOG', hint: '', category: {}, maxWrong: 2 }); r.guess('X'); r.guess('Y'); assert(r.lost && scoreRound(r, { multiplier: 1, streak: 0 }).total === 0);
 r = new Round({ answer: 'DOG', hint: '', category: {}, maxWrong: 6 }); r.guess('D'); r.forfeit(); assert(r.lost && !r.won);
 r = new Round({ answer: 'AB', hint: '', category: {}, maxWrong: 6 }); r.guess('A'); assert(!r.canBuyLetter());
+// Release versioning: every local script/stylesheet in index.html carries the service worker's VERSION.
+const fs = require('fs');
+const root = path.join(__dirname, '..');
+const swVersion = fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/const VERSION = "([^"]+)"/)[1];
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const assets = [...html.matchAll(/(?:src|href)="((?:js|vendor|css)\/[^"]+)"/g)].map(m => m[1]);
+assert(assets.length >= 11, 'expected the scripts and stylesheet in index.html');
+for (const a of assets) assert(a.endsWith(`?v=${swVersion}`), `${a} must end with ?v=${swVersion} (sw.js VERSION)`);
+const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+for (const a of assets) assert(swSrc.includes(`"${a.split('?')[0]}"`), `${a} is missing from the sw.js precache list`);
+console.log('release version', swVersion, 'on', assets.length, 'assets');
+
 console.log('all tests passed');

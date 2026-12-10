@@ -105,7 +105,9 @@ Each bank is a list of categories with `[answer, clue]` entries:
 
 ## Deploying
 
-The site is static: GitHub Pages serves the `main` branch as is. When you change which files exist, bump `VERSION` in `sw.js` so installed copies refresh their offline cache. Edits to existing files reach players on their next visit without that.
+The site is static: GitHub Pages serves the `main` branch as is.
+
+**For every release, bump the version in two places:** `VERSION` in `sw.js`, and the `?v=` suffix on the scripts and stylesheet in `index.html`. The test fails if they don't match. Versioned URLs stop a browser from mixing old and new files: GitHub Pages lets browsers cache each file for 10 minutes. A new version also makes installed copies download a fresh offline cache.
 
 ## Credits
 
