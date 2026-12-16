@@ -2,7 +2,7 @@
   "name": "Hangman: English & Deutsch",
   "short_name": "Hangman",
   "description": "Guess words, idioms, phrases, books and movies in English and German. Works offline.",
-  "id": "./",
+  "id": "hangman-game",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
