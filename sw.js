@@ -11,7 +11,7 @@
  * Releasing: bump VERSION here and the ?v= values in index.html together
  * (tests/rules.test.js checks they match).
  */
-const VERSION = "2.0.1";
+const VERSION = "2.0.2";
 const CACHE = `hangman-v${VERSION}`;
 
 const PAGES = ["./", "index.html"];
